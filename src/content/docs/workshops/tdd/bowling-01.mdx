@@ -1,0 +1,31 @@
+---
+title: TDD as Design
+description: SUMMARY
+---
+
+import { Aside, Badge, Card, CardGrid, Code, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import todo from '@assets/undraw/undraw_under-construction_c2y1.svg';
+
+<Image src={todo} alt="Author TODO Items" class="float-end ml-3" width="150" />
+<Aside title="Work-In-Progress (WIP)" type="caution">
+*Plan for a Bowling Game scenario to learn how TDD can nicely drive the design.*
+</Aside>
+
+export const videoUrl =
+  `${import.meta.env.BASE_URL.replace(/\/$/, '')}/videos/five-pin-bowling/how-to-score-five-pin-bowling.mp4`;
+
+<video controls playsInline preload="none" width="100%"
+  poster={videoUrl.replace(/\.mp4$/, '.png')}
+  aria-label="How to score five-pin bowling">
+  <source src={videoUrl} type="video/mp4" />
+  <a href={videoUrl}>Download the five-pin bowling video</a>
+</video>
+
+## Learning Outcome Guide
+
+*At the end of this class, you should be able to...*
+
+
+
+<Code lang="diff" meta='lang="html"' code="+ <h1>Hello Code</h1>" />
