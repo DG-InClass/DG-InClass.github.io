@@ -1,6 +1,6 @@
 ---
-title: Vite and Vitest Output Dogfood
-description: Plain Vite and Vitest terminal output highlighted with custom grammars.
+title: Terminal Output Dogfood
+description: Plain Vite, Vitest, and pnpm terminal output highlighted with custom grammars.
 topic: coding
 sidebar:
   hidden: true
@@ -10,6 +10,18 @@ Paste terminal output into a code fence labeled `vite`. No ANSI escape codes are
 needed. Colors adapt to the site's light and dark themes. This grammar recognizes
 common Vite messages; other application output stays plain unless it matches a
 supported pattern, such as quoted strings in arrays or standalone numbers.
+
+## pnpm: missing script
+
+Use a `pnpm` fence for diagnostics. Error codes and the `×` marker are red;
+the `help:` label is cyan. The rest of the message stays plain.
+
+```pnpm
+Error: ERR_PNPM_NO_SCRIPT
+
+  × Missing script: test
+  help: Command "test" not found.
+```
 
 ## Sample output
 

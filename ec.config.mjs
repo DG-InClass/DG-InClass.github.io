@@ -3,18 +3,19 @@ import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 import { pluginCodeblocks } from 'starlight-codeblocks/expressive-code';
 import vite from './grammars/vite.mjs';
 import vitest from './grammars/vitest.mjs';
+import pnpm from './grammars/pnpm.mjs';
 
 const codeblockPlugins = pluginCodeblocks().map((plugin) => {
   if (plugin.name !== 'starlight-codeblocks:shell-copy') return plugin;
-  // Shell copy strips output colours after a "$" prompt. Vitest blocks are
-  // transcripts whose output needs highlighting, even when they include "$ vitest".
+  // Shell copy strips output colours after a "$" prompt. These transcripts
+  // need output highlighting even when they include the command that was run.
   const preprocessCode = plugin.hooks?.preprocessCode;
   return {
     ...plugin,
     hooks: {
       ...plugin.hooks,
       preprocessCode(context) {
-        if (context.codeBlock.language === 'vitest') return;
+        if (['vitest', 'pnpm'].includes(context.codeBlock.language)) return;
         return preprocessCode?.(context);
       },
     },
@@ -24,7 +25,7 @@ const codeblockPlugins = pluginCodeblocks().map((plugin) => {
 /** @type {import('@astrojs/starlight/expressive-code').StarlightExpressiveCodeOptions} */
 export default {
   plugins: [pluginCollapsibleSections(), pluginLineNumbers(), codeblockPlugins],
-  shiki: { langs: [vite, vitest] },
+  shiki: { langs: [vite, vitest, pnpm] },
   customizeTheme(theme) {
     const dark = theme.type === 'dark';
     const foreground = theme.colors['editor.foreground'] ?? (dark ? '#d4d4d4' : '#24292e');
@@ -48,12 +49,14 @@ export default {
       { scope: 'vitest.yellow', settings: { foreground: dark ? '#e5c07b' : '#805500' } },
       { scope: 'vitest.muted', settings: { foreground: dark ? '#858585' : '#626262' } },
       { scope: 'vitest.bold', settings: { foreground, fontStyle: 'bold' } },
+      { scope: 'pnpm.error', settings: { foreground: dark ? '#ff4444' : '#b42318' } },
+      { scope: 'pnpm.help', settings: { foreground: cyan } },
     );
   },
   defaultProps: {
     // Disable line numbers by default
     showLineNumbers: false,
-    overridesByLang: { vite: { frame: 'terminal' }, vitest: { frame: 'terminal' } },
+    overridesByLang: { vite: { frame: 'terminal' }, vitest: { frame: 'terminal' }, pnpm: { frame: 'terminal' } },
     // But enable line numbers for certain languages
     // overridesByLang: {
     //   'js,ts,html': {
