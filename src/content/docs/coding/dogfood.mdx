@@ -1,6 +1,6 @@
 ---
-title: Vite Output Dogfood
-description: Plain Vite terminal output highlighted with a custom grammar.
+title: Vite and Vitest Output Dogfood
+description: Plain Vite and Vitest terminal output highlighted with custom grammars.
 topic: coding
 sidebar:
   hidden: true
@@ -42,4 +42,83 @@ URLs can use other hosts and ports, and timestamps can use a 24-hour clock.
   ➜  Network: http://192.168.1.10:4173/
 17:30:39 [vite] (server) page reload contact.html (x12)
 Application message: this stays plain.
+```
+
+## Vitest: passing tests
+
+Use a `vitest` fence for test runner output. The command line can stay in the
+block. Check marks and timings are green, counts and summary labels are muted,
+and help keys are bold. Switch between light and dark themes to compare colours.
+The `DEV` and `PASS` labels use bold coloured text rather than filled badges.
+
+```vitest
+$ vitest
+
+ DEV  v5.1.2 C:/GH/dgilleland/SDEV1150/RnD/about-http/1
+
+(node:47496) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/cards.spec.js (5 tests) 33ms
+   ✓ A new Deck (5)
+     ✓ starts with shuffled cards if no deck id is supplied 20ms
+     ✓ indicates the remaining number of cards available 3ms
+     ✓ draws a single card 3ms
+     ✓ indicates the remaining number of cards available after drawing a card 2ms
+     ✓ draws nothing when there are no more cards 2ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  21:13:28
+   Duration  619ms (setup 81%, tests 8%, transform 7%, import 3%, worker 1%)
+
+ PASS  Waiting for file changes...
+       press h to show help, press q to quit
+```
+
+## Vitest: failing tests
+
+This illustrative transcript exercises failed markers and totals alongside a
+passing test. Assertion details remain plain text.
+
+```vitest
+$ vitest
+
+ DEV  v5.1.2 C:/GH/example
+
+ ❯ test/cards.spec.js (2 tests | 1 failed) 24ms
+   ✓ draws a single card 3ms
+   × indicates the remaining number of cards available 21ms
+
+ FAIL  test/cards.spec.js > indicates the remaining number of cards available
+AssertionError: expected 51 to be 52
+
+Expected: 52
+Received: 51
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  21:15:03
+   Duration  402ms (tests 24ms)
+
+ FAIL  Tests failed. Watching for file changes...
+       press h to show help, press q to quit
+```
+
+## Vitest: skipped and todo tests
+
+This illustrative run omits the command prompt and uses a `RUN` banner. Skipped
+markers and skipped/todo totals are yellow.
+
+```vitest
+ RUN  v5.1.2 C:/GH/example
+
+ ✓ test/cards.spec.js (3 tests | 1 skipped | 1 todo) 8ms
+   ✓ draws a single card 8ms
+   ↓ shuffles a restored deck
+   ↓ persists a deck between sessions
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped | 1 todo (3)
+   Start at  21:18:42
+   Duration  310ms (tests 8ms)
 ```
