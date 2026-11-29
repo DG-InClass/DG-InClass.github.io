@@ -47,6 +47,8 @@ export default {
       { scope: 'vitest.red', settings: { foreground: dark ? '#ff6b6b' : '#b42318' } },
       { scope: 'vitest.failed', settings: { foreground: dark ? '#ff6b6b' : '#b42318', fontStyle: 'bold' } },
       { scope: 'vitest.yellow', settings: { foreground: dark ? '#e5c07b' : '#805500' } },
+      { scope: 'vitest.no-tests', settings: { foreground: dark ? '#ff4444' : '#b42318' } },
+      { scope: 'vitest.glob', settings: { foreground: dark ? '#ffff00' : '#805500' } },
       { scope: 'vitest.muted', settings: { foreground: dark ? '#858585' : '#626262' } },
       { scope: 'vitest.bold', settings: { foreground, fontStyle: 'bold' } },
       { scope: 'pnpm.error', settings: { foreground: dark ? '#ff4444' : '#b42318' } },

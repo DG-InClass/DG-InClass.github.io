@@ -4,6 +4,17 @@ export default {
   scopeName: 'source.vitest',
   patterns: [
     {
+      match: '^\\s*No test files found\\b.*$',
+      name: 'vitest.no-tests',
+    },
+    {
+      match: '^(\\s*)(include:|exclude:)(\\s+)(.*)$',
+      captures: {
+        2: { name: 'vitest.muted' },
+        4: { name: 'vitest.glob' },
+      },
+    },
+    {
       match: '^(\\s*)(DEV|RUN)(\\s+)(v\\S+)(\\s+.*)$',
       captures: {
         2: { name: 'vitest.banner' },

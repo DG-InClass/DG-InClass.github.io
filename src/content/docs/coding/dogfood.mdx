@@ -116,6 +116,22 @@ Received: 51
        press h to show help, press q to quit
 ```
 
+## Vitest: no test files found
+
+The diagnostic is red, the `include:` and `exclude:` labels are muted, and their
+file patterns are yellow.
+
+```vitest
+$ vitest
+
+ DEV  v5.1.2 C:/GH/DG-In-Class/tdd-javascript-workbook/demo/accounting/end
+
+No test files found. You can change the file name pattern by pressing "p"
+
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude: **/node_modules/**, **/.git/**
+```
+
 ## Vitest: skipped and todo tests
 
 This illustrative run omits the command prompt and uses a `RUN` banner. Skipped
