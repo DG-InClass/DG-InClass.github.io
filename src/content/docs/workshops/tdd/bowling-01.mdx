@@ -1,6 +1,8 @@
 ---
 title: TDD as Design
 description: SUMMARY
+sidebar:
+  order: 201
 ---
 
 import { Aside, Badge, Card, CardGrid, Code, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
@@ -12,6 +14,8 @@ import todo from '@assets/undraw/undraw_under-construction_c2y1.svg';
 *Plan for a Bowling Game scenario to learn how TDD can nicely drive the design.*
 </Aside>
 
+Watch the following video to get the idea behind **Five-Pin Bowling**, the scenario for this workshop. After watching the video, start by asking yourself, *"What terms are used in describing the parts of the game?"*
+
 export const videoUrl =
   `${import.meta.env.BASE_URL.replace(/\/$/, '')}/videos/five-pin-bowling/how-to-score-five-pin-bowling.mp4`;
 
@@ -21,6 +25,7 @@ export const videoUrl =
   <source src={videoUrl} type="video/mp4" />
   <a href={videoUrl}>Download the five-pin bowling video</a>
 </video>
+
 
 ## Learning Outcome Guide
 
