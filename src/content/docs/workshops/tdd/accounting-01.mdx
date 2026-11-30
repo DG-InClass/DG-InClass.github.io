@@ -1,0 +1,184 @@
+---
+title: About Automated Tests
+description: SUMMARY
+sidebar:
+  order: 001
+---
+
+import { Aside, Badge, Card, CardGrid, Code, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import todo from '@assets/undraw/undraw_under-construction_c2y1.svg';
+
+<Image src={todo} alt="Author TODO Items" class="float-end ml-3" width="150" />
+<Aside title="Work-In-Progress (WIP)" type="caution">
+Introduces automated tests and **briefly** identifies the types of automated tests before getting into physical examples of setting up unit tests.
+</Aside>
+
+The whole notion of **automated tests** is to codify the intent and behaviour of your software. It's about knowing that your application is doing the very thing you want it to do.
+
+{/* Codex - expand commentary here - three paragraphs */}
+
+We're going to cover how to set up a project for unit testing and how to write basic tests around the Triple-A pattern.
+
+
+## Project Setup
+
+The project is minimalistic with a single dependency: <a href="https://vitest.dev" target="_blank">Vitest</a>, a JavaScript/TypeScript **test runner** which executes tests and reports on the results. Running the tests is as simple as typing `pnpm test` in the terminal.
+
+At the moment, our project doesn't have any test files or application files, so running the script produces the following result.
+
+```vitest title="No unit test files"
+$ vitest
+
+ DEV  v5.1.2 C:/GH/DG-In-Class/tdd-javascript-workbook/demo/accounting/begin
+
+No test files found. You can change the file name pattern by pressing "p"
+
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude:  **/node_modules/**, **/.git/**
+```
+
+While we are developing, vitest will continue to watch for file changes and automatically re-run the affected tests to show the results.
+
+### Your First Test File
+
+<Steps>
+1. Add a simple test file (`tests/demo.spec.js`). With nothing inside, the test results come back as having failed.
+
+    ```vitest title="Empty unit test file" hidden={1-13} "no tests"
+    $ vitest
+
+    DEV  v5.1.2 C:/GH/DG-In-Class/tdd-javascript-workbook/demo/accounting/end
+
+    ❯ tests/demo.spec.js (0 test)
+
+    ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+    FAIL  tests/demo.spec.js [ tests/demo.spec.js ]
+    Error: No test suite found in file C:/GH/DG-In-Class/tdd-javascript-workbook/demo/accounting/end/tests/demo.spec.js
+    ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+    Test Files  1 failed (1)
+          Tests  no tests
+      Start at  11:31:10
+      Duration  611ms (worker 51%, import 30%, transform 19%)
+
+    FAIL  Tests failed. Watching for file changes...
+          press h to show help, press q to quit
+    ```
+
+1. Each test is simply a function call to `test()` or its alias `it()`. That function takes two arguments: A string describing the what the test is all about and a callback function that contains the details of our test. Here's a simple throw-away example.
+
+    ```js title="tests/demo.spec.js"
+    import { test } from 'vitest';
+
+    test('it turns green', () => { });
+    ```
+
+1. Notice that without anything inside our callback function, the test automatically goes green. Tests fail when an **exception** is thrown in the callback. No exception, no failure.
+
+    ```vitest
+    ✓ tests/demo.spec.js (1 test) 2ms
+      ✓ it turns green 1ms
+
+    Test Files  1 passed (1)
+          Tests  1 passed (1)
+      Start at  19:27:39
+      Duration  31ms
+
+    PASS  Waiting for file changes...
+          press h to show help, press q to quit
+    ```
+
+1. I'm a big fan of using the `it` alias, mostly because the wording flows cleanly as a prefix to the string descriptions I give to my tests.
+
+    ```diff lang="js" title="tests/demo.spec.js"
+    - import { test } from 'vitest';
+    + import { it } from 'vitest';
+
+    - test('it turns green', () => { });
+    + it('turns green', () => { });
+    ```
+
+1. Vitest has an `expect()` function which we use to "assert" or prove that our code produces the results we desire. Adjust your unit test file with yet another throw-away example, as shown below.
+
+    ```diff lang="js" title="tests/demo.spec.js" "expect"
+    import { it, expect } from 'vitest';
+
+    it('proves computers can do math', () => {
+      expect(5 + 7).toBe(12);
+    });
+    ```
+
+</Steps>
+
+### Mechanics of Unit Tests
+
+Unit tests follow a simple three-stage process, known as the **Triple-A** pattern.
+
+```js title="Arrange-Act-Assert" annotations="side"
+it('proves computers can do math', () => {
+  // Arrange # [!annotate] The arrange stage is about setting up the details for the system under test (sut)
+  const first = 0.1, second = 0.2;
+  // Act # [!annotate] The act stage is where we perform the action that we are testing
+  const result = first + second;
+  // Assert # [!annotate] Asserting is all about proving what we expect to happen
+  expect(result).toBe(0.3);
+});
+```
+
+If you know about math rounding errors, it shouldn't be a surprise to discover that the above test will actually fail. Here's an example of the result, focusing on the summary.
+
+```vitest title="Rounding error output" hidden={1-20}
+ FAIL  tests/demo.spec.js > proves computers can do math
+AssertionError: expected 0.30000000000000004 to be 0.3 // Object.is equality
+
+- Expected
++ Received
+
+- 0.3
++ 0.30000000000000004
+
+ ❯ tests/demo.spec.js:9:18
+      7|   const result = first + second;
+      8|   // Assert
+      9|   expect(result).toBe(0.3);
+       |                  ^
+     10| });
+     11|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:21:14
+   Duration  31ms
+
+ FAIL  Tests failed. Watching for file changes...
+       press h to show help, press q to quit
+```
+
+That output snippet above actually holds lots of detailed information about the failure. Click the part of the snippet that says "20 hidden lines" to show all those details.
+
+----
+
+## An Introductory scenario
+
+For our testing scenario, we want to model the concept of making **transactions** between **bank accounts**.
+
+- BankAccount
+  - debit(amount)
+  - credit(amount)
+  - get allowableOverdraft
+  - get balance
+- BankTransaction
+  - requires two accounts
+  - adds (debits) to one account only if the money is available from the other account
+  - rejects the transaction if funds are not available
+
+
+<Aside>
+  Financial accounts and transactions are far more interesting and complicated than the simplistic `BankAccount` we are modeling here.
+</Aside>
