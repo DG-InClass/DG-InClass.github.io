@@ -3,7 +3,6 @@ title: Client Application State in React
 description: SUMMARY
 sidebar:
   label: Lesson 23
-draft: true
 ---
 
 import { Aside, Badge, Card, CardGrid, Code, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
@@ -18,7 +17,169 @@ TBD
 
 ## Activity
 
-TBD
+### A Shared Theme Context
+
+We're going to use a shared context for our components around the notion of providing a stylized theme for our site. To do this, we need two things:
+
+1. A React Context Object (produced by calling `createContext()`) that holds state and/or behaviour that is being shared.
+1. A Context Component to wrap the tree of components that are sharing or accessing the context object.
+
+<Steps>
+1. Create a context object to represent the Theme that our components will share. Put this in a new file at `src/context/ThemeContext.js`.
+
+    ```js title="src/context/ThemeContext.js"
+    import { createContext } from 'react';
+    export const ThemeContext = createContext();
+    ```
+
+    In truth, we don't have to have this in its own file. We could have put this code in the next file that we'll make. The reason we're setting it apart is to highlight the fact that when we use React's `createContext()`, we are actually generating a special React Component (as we'll see in the next step).
+
+1. Create a new file at `src/context/ThemeProvider.jsx`.
+
+    ```jsx title="src/context/ThemeProvider.jsx" "{children}" "ThemeContext.Provider"
+    import { useState } from 'react';
+    import { ThemeContext } from './ThemeContext';
+
+    export function ThemeProvider({ children }) {
+      const [theme, setTheme] = useState('light');
+
+      function toggleTheme() {
+        setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+      }
+
+      return (
+        <ThemeContext.Provider value={{ theme, toggleTheme }}>
+          {children}
+        </ThemeContext.Provider>
+      );
+    }
+    ```
+
+    The key consideration of this component is three-fold. First, this component is rendering the `<ThemeContext.Provider>` component from the first step. The second is that all of the `children` (child components) are wrapped in this context provider, meaning that they have the ability to share whatever context information is in our component. The last point is that the `value` put in the context component is the data/behaviour that we are choosing to share among all the children.
+
+1. Edit `main.jsx`. Here is where we are using this theme provider. We're choosing to put all the pages (and their component) inside this provider because we want the theming to be applied to our whole site.
+
+    ```diff lang="jsx" title="src/main.jsx"
+      import { StrictMode } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { RouterProvider } from 'react-router';
+      import './index.css';
+      import { router } from './router';
+    + import { ThemeProvider } from './context/ThemeProvider';
+      
+      createRoot(document.getElementById('root')).render(
+        <StrictMode>
+    +     <ThemeProvider>
+            <RouterProvider router={router} />
+    +     </ThemeProvider>
+        </StrictMode>
+      );
+    ```
+
+</Steps>
+
+### Using the Context
+
+Within any component, you can use a shared context through React's `useContext()` hook. Then, when any state shared in that context changes, React will re-render your component.
+
+```jsx title="AnyComponent.jsx"
+import { useContext } from 'react';
+import { SomeContext } from '../context/SomeContext';
+
+export default function AnyComponent() {
+  const { info, setInfo, behaviour } = useContext(SomeContext);
+
+  return <>
+    <div>Whatever {info} you want</div>
+    ...
+  </>
+}
+```
+
+<Steps>
+1. Edit the `Header.jsx`.
+
+    ```diff lang="jsx" title="src/components/Header.jsx" hidden={10-34}
+    + import { useContext } from 'react';
+    + import { ThemeContext } from '../context/ThemeContext';
+      import { NavLink } from 'react-router';
+      
+      export default function Header({ tagline }) {
+    +   const { theme, toggleTheme } = useContext(ThemeContext);
+      
+        return (
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h1 className="text-xl font-semibold text-sky-600">NAIT Resource Directory</h1>
+              <p className="text-sm text-gray-500">
+                {tagline ? tagline : 'Find student support services, labs, and campus resources.'}
+              </p>
+            </div>
+            <nav className="flex gap-2">
+              <NavLink
+                to="/"
+                className={({ isActive }) =>
+                  `btn btn-sm cursor-pointer btn-ghost text-xs ${isActive ? 'text-sky-700' : 'hover:text-sky-700'}`
+                }
+              >
+                Directory
+              </NavLink>
+
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `btn btn-sm cursor-pointer btn-ghost text-xs ${isActive ? 'text-sky-700' : 'hover:text-sky-700'}`
+                }
+              >
+                Admin
+              </NavLink>
+
+    +         <button
+    +           className="btn btn-sm cursor-pointer btn-ghost text-xs text-sky-700"
+    +           onClick={toggleTheme}>
+    +           Current theme: {theme}
+    +         </button>
+            </nav>
+          </div>
+        );
+      }
+    ```
+
+1. Modify your `index.css`
+
+    ```diff lang="css" title="src/index.css"
+      @import "tailwindcss";
+    - @plugin "daisyui";
+    + @plugin "daisyui" {
+    +    themes: dark --default, light --prefersdark;
+    + }
+    ```
+
+1. Update the `PageLayout.jsx`
+
+    ```diff lang="jsx" title="src/components/layout/PageLayout.jsx" hidden={10-16}
+    - const theme = 'light';
+    + import { useContext } from 'react';
+    + import { ThemeContext } from '../../context/ThemeContext';
+
+      export default function PageLayout({ header, children }) {
+    +   const { theme } = useContext(ThemeContext);
+
+        return (
+          <div data-theme={theme} className="min-h-screen bg-base-200">
+            <header className="border-b border-sky-600 bg-white px-6 py-4">
+              {header}
+            </header>
+
+            <main className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-6 py-6 md:grid-cols-3">
+              {children}
+            </main>
+          </div>
+        );
+      }
+    ```
+
+</Steps>
 
 ## Practice
 

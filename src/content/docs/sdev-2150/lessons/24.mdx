@@ -3,7 +3,6 @@ title: Server-Side State in React
 description: SUMMARY
 sidebar:
   label: Lesson 24
-draft: true
 ---
 
 import { Aside, Badge, Card, CardGrid, Code, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
@@ -18,7 +17,498 @@ TBD
 
 ## Activity
 
-TBD
+Currently, our **React Router** application is taking responsibility for both *routing* ("changing" pages) and *resource management* (`fetch()` calls for the Loaders and Actions - React Router's Data Mode capabilities).
+
+We're going to use **TanStack Query** to replace that whole resource management concern.
+
+### What TanStack Query Provides
+
+It's helpful to know about React's `createContext()` and `useContext()` hook, because TanStack Query uses that under the hood. It does more, of course, but the key things to note are that it offers a `QueryClient` and `QueryClientProvider`. If you're curious, you can view the source code for these two items.
+
+- **`QueryClient`** is a framework-independent object that manages query and mutation caches. It doesn't depend on React Context. <a href="https://github.com/TanStack/query/blob/main/packages/query-core/src/queryClient.ts" target="_blank">Client source</a>
+- **`QueryClientProvider`** uses React's `createContext()` to make that client available to descendant components. `useQueryClient()` retrieves it using `useContext()`. <a href="https://github.com/TanStack/query/blob/main/packages/react-query/src/QueryClientProvider.tsx" target="_blank">Provider source</a>
+
+Conceptually, the provider does this:
+
+```jsx
+const QueryClientContext = createContext(undefined);
+
+function QueryClientProvider({ client, children }) {
+  return (
+    <QueryClientContext.Provider value={client}>
+      {children}
+    </QueryClientContext.Provider>
+  );
+}
+```
+
+**Context distributes access to the client; TanStack Query manages the cached data and its updates.** When you call `useQuery()`, it obtains that shared client and subscribes to the relevant query. Internally, React's `useSyncExternalStore()` connects those subscriptions to component updates. <a href="https://github.com/TanStack/query/blob/main/packages/react-query/src/useBaseQuery.ts" target="_blank">Query hook implementation</a>
+
+
+### Installing TanStack Query
+
+<Steps>
+1. Stop the dev server, if it's running. Then do a `pnpm add @tanstack/react-query` to bring <a href="https://tanstack.com/query/latest" target="_blank">**TanStack Query**</a> into the project.
+1. Edit `main.jsx` to use TanStack's `QueryClient` and `QueryClientProvider`.
+
+    ```diff lang="jsx" title="src/main.jsx" hidden={1-8}
+      import { StrictMode } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { RouterProvider } from 'react-router';
+
+      import './index.css';
+      import { router } from './router';
+      import { ThemeProvider } from './context/ThemeProvider';
+
+    + import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    + 
+    + const queryClient = new QueryClient();
+
+      createRoot(document.getElementById('root')).render(
+        <StrictMode>
+    +     <QueryClientProvider client={queryClient}>
+            <ThemeProvider>
+              <RouterProvider router={router} />
+            </ThemeProvider>
+    +     </QueryClientProvider>
+        </StrictMode>
+      );
+    ```
+
+1. We'll strip most of the code from the `router.js`. All we want to leave is the page routing parts.
+
+    ```diff lang="js" title="src/router.js" hidden={3-5,40-90}
+    - import { redirect } from 'react-router';
+      import App from './App';
+      import RouteErrorBoundary from './components/layout/RouteErrorBoundary';
+      import ResourceDirectoryPage from './pages/ResourceDirectoryPage';
+      import AdminPage from './pages/AdminPage';
+      import { createBrowserRouter } from 'react-router';
+
+    - import { createResource, updateResource, fetchResourceById, fetchResources} from './api/resources';
+
+      export const router = createBrowserRouter([
+        {
+          path: '/',
+          Component: App,
+          children: [
+            {
+              index: true,
+              Component: ResourceDirectoryPage,
+              ErrorBoundary: RouteErrorBoundary,
+    -         loader: resourceDirectoryLoader,
+            },
+            {
+              path: 'admin',
+              Component: AdminPage,
+              ErrorBoundary: RouteErrorBoundary,
+    -         loader: adminLoader,
+    -         action: adminAction,
+            },
+            {
+              path: 'admin/:resourceId',
+              Component: AdminPage,
+              ErrorBoundary: RouteErrorBoundary,
+    -         loader: adminLoader,
+    -         action: adminAction,
+            },
+          ],
+        },
+      ]);
+
+    + // Remove all the remaining loader and action functions
+    - // Loader functions
+    - export async function resourceDirectoryLoader() {
+    -   const resources = await fetchResources();
+    -   return { resources };
+    - }
+
+    - export async function adminLoader({ params }) {
+    -   const resources = await fetchResources();
+
+    -   if (!params.resourceId) {
+    -     return {
+    -       resources,
+    -       resourceId: null,
+    -       selectedResource: null,
+    -     };
+    -   }
+
+    -   const selectedResource = await fetchResourceById(params.resourceId);
+
+    -   return {
+    -     resources,
+    -     resourceId: params.resourceId,
+    -     selectedResource,
+    -   };
+    - }
+
+    - // Action functions
+    - export async function adminAction({ request, params }) {
+    -   const formData = await request.formData();
+
+    -   const payload = {
+    -     title: formData.get('title'),
+    -     category: formData.get('category'),
+    -     summary: formData.get('summary'),
+    -     location: formData.get('location'),
+    -     hours: formData.get('hours'),
+    -     contact: formData.get('contact'),
+    -     virtual: formData.get('virtual') === 'on',
+    -     openNow: formData.get('openNow') === 'on',
+    -   };
+
+    -   const isEditing = Boolean(params.resourceId);
+    -   let savedResource;
+    -   if(isEditing) {
+    -     savedResource = await updateResource(params.resourceId, payload);
+    -   } else {
+    -     savedResource = await createResource(payload);
+    -   }
+
+    -   return redirect(`/admin/${savedResource.id}`);
+    - }
+    ```
+
+</Steps>
+
+### Updating `ResourceDirectoryPage.jsx`
+
+
+<Steps>
+1. Remove the old imports and bring in the new ones.
+
+    ```diff lang="jsx" title="src/pages/ResourceDirectoryPage.jsx"
+      import { useState } from 'react';
+    - import { useLoaderData } from 'react-router';
+      import { useSelectedResource } from '../hooks/useSelectedResource';
+    + import { useQuery } from '@tanstack/react-query';
+    + import { fetchResources, fetchResourceById } from '../api/resources';
+      
+      import Filters from '../components/Filters';
+      import Results from '../components/Results';
+      import Details from '../components/Details';
+    ```
+      
+1. Replace the `useLoaderData()` with TanStack's `useQuery()`.
+
+    ```diff lang="jsx" title="src/pages/ResourceDirectoryPage.jsx" hidden={2-8}
+      export default function ResourceDirectoryPage() {
+        const [searchTerm, setSearchTerm] = useState('');
+        const [selectedCategories, setSelectedCategories] = useState([]);
+        const [openNowOnly, setOpenNowOnly] = useState(false);
+
+        const [selectedResource, setSelectedResource] = useSelectedResource();
+        const [virtualOnly, setVirtualOnly] = useState(false);
+
+    -   const { resources } = useLoaderData();  
+    +   const {
+    +     data: resources = [],
+    +     isLoading,
+    +     isError,
+    +     error,
+    +   } = useQuery({
+    +     queryKey: ['resources'],
+    +     queryFn: fetchResources,
+    +   });
+    + 
+    +   const selectedResourceId = selectedResource?.id ?? null;
+    + 
+    +   const {
+    +     data: selectedResourceData,
+    +   } = useQuery({
+    +     queryKey: ['resource', selectedResourceId],
+    +     queryFn: () => fetchResourceById(selectedResourceId),
+    +     enabled: Boolean(selectedResourceId),
+    +   });
+    + 
+    +   const displayedResource = selectedResourceData ?? selectedResource;
+    + 
+    +   if (isLoading) {
+    +     return <p>Loading resources...</p>;
+    +   }
+    + 
+    +   if (isError) {
+    +     return <p>Error loading resources: {error.message}</p>;
+    +   }
+    ```  
+  
+1. Adjust what our page renders.
+
+    ```diff lang="jsx" title="src/pages/ResourceDirectoryPage.jsx" hidden={3-39}
+        return (
+          <>
+            {/* The following is not great for UX/UI, but it gets the point across. Feel free to style
+            the loading and error states in "nicer" way. */}
+            {/* {isLoading && (
+              <div className="text-sm text-base-content/70">Loading resources...</div>
+            )}
+            {error && (
+              <div className="alert alert-error">
+                <div>
+                  <p className="font-semibold">Could not load resources</p>
+                  <p className="text-sm opacity-80">{error.message}</p>
+                  <button className="btn btn-sm mt-2" onClick={refetch}>Try again</button>
+                </div>
+              </div>
+            )} */}
+            <aside className="md:col-span-3 lg:col-span-1">
+              <Filters
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                selectedCategories={selectedCategories}
+                onCategoryToggle={setSelectedCategories}
+                openNowOnly={openNowOnly}
+                onOpenNowChange={setOpenNowOnly}
+                virtualOnly={virtualOnly}
+                onVirtualOnlyChange={setVirtualOnly}
+              />
+            </aside>
+            <section className="md:col-span-2 lg:col-span-1">
+              <Results
+                resources={resources}
+                selectedResource={selectedResource}
+                onSelectResource={setSelectedResource}
+                searchTerm={searchTerm}
+                selectedCategories={selectedCategories}
+                openNowOnly={openNowOnly}
+                virtualOnly={virtualOnly}
+              />
+            </section>
+            <aside className="md:col-span-1 lg:col-span-1">
+    -         {selectedResource ? (
+    +         {displayedResource ? (
+    -           <Details resource={selectedResource} />
+    +           <Details resource={displayedResource} />
+              ) : (
+                <div className="text-sm text-base-content/70">
+                  Select a resource to view details.
+                </div>
+              )}
+            </aside>
+          </>
+        );
+      }
+    ```
+
+</Steps>
+
+
+### Updating `AdminPage.jsx`
+
+The Admin page has two general concerns: Showing the NAIT resources that currently exist and creating/editing resources.
+
+<Steps>
+1. Remove the old imports and bring in the new ones.
+
+    ```diff lang="jsx" title="src/pages/AdminPage.jsx"
+    - import { NavLink, useLoaderData, useNavigation } from 'react-router';
+    + import { NavLink, useNavigate, useParams } from 'react-router';
+    + import {
+    +   useMutation,
+    +   useQuery,
+    +   useQueryClient,
+    + } from '@tanstack/react-query';
+    ```
+
+1. Replace the old code that loaded NAIT resources with TanStack's `useQuery()`.
+
+    ```diff lang="jsx" title="src/pages/AdminPage.jsx"
+      import Card from '../components/ui/Card';
+      import ResourceForm from '../components/ResourceForm';
+    + import { createResource, fetchResourceById, fetchResources, updateResource } from '../api/resources';
+      
+      export default function AdminPage() {
+    -   const { resources, resourceId, selectedResource } = useLoaderData();
+    -   const navigation = useNavigation();
+    +   const { resourceId } = useParams();
+    +   const navigate = useNavigate();
+    +   const queryClient = useQueryClient();
+      
+    +   const {
+    +     data: resources = [],
+    +     isLoading: isLoadingResources,
+    +     isError: isResourcesError,
+    +     error: resourcesError,
+    +   } = useQuery({
+    +     queryKey: ['resources'],
+    +     queryFn: fetchResources,
+    +   });
+    + 
+    +   const {
+    +     data: selectedResource,
+    +     isLoading: isLoadingSelectedResource,
+    +     isError: isSelectedResourceError,
+    +     error: selectedResourceError,
+    +   } = useQuery({
+    +     queryKey: ['resource', resourceId],
+    +     queryFn: () => fetchResourceById(resourceId),
+    +     enabled: Boolean(resourceId),
+    +   });
+    + 
+    +   const saveResourceMutation = useMutation({
+    +     mutationFn: ({ payload, resourceId: currentResourceId }) => {
+    +       return currentResourceId
+    +         ? updateResource(currentResourceId, payload)
+    +         : createResource(payload);
+    +     },
+    +     onSuccess: async (savedResource) => {
+    +       await queryClient.invalidateQueries({ queryKey: ['resources'] });
+    +       await queryClient.invalidateQueries({ queryKey: ['resource', savedResource.id] });
+    +       navigate(`/admin/${savedResource.id}`);
+    +     },
+    +   });
+      
+    -   const isSubmitting = navigation.state === 'submitting';
+    +   const isSubmitting = saveResourceMutation.isPending;
+      
+        const initialFormData = selectedResource
+          ? {
+            title: selectedResource.title,
+            category: selectedResource.category,
+            summary: selectedResource.summary,
+            location: selectedResource.location,
+            hours: selectedResource.hours,
+            contact: selectedResource.contact,
+            virtual: selectedResource.virtual,
+            openNow: selectedResource.openNow,
+          }
+          : {
+            title: '',
+            category: '',
+            summary: '',
+            location: '',
+            hours: '',
+            contact: '',
+            virtual: false,
+            openNow: false,
+          };
+      
+    +   function handleSubmitResource(formData) {
+    +     saveResourceMutation.mutate({
+    +       payload: formData,
+    +       resourceId,
+    +     });
+    +   }
+    + 
+    +   if (isLoadingResources) {
+    +     return <p>Loading resources...</p>;
+    +   }
+    + 
+    +   if (isResourcesError) {
+    +     return <p>Error loading resources: {resourcesError.message}</p>;
+    +   }
+    + 
+    +   if (resourceId && isLoadingSelectedResource) {
+    +     return <p>Loading selected resource...</p>;
+    +   }
+    + 
+    +   if (resourceId && isSelectedResourceError) {
+    +     return <p>Error loading selected resource: {selectedResourceError.message}</p>;
+    +   }
+      
+    ```
+
+1. Adjust the rendering ever so slightly to reflect when we're editing an existing resource.
+
+    ```diff lang="jsx" title="src/pages/AdminPage.jsx" hidden={3-9,29-50}
+        return (
+          <>
+            <div>
+              <h1 className="text-2xl font-bold">Admin</h1>
+              <p className="text-sm text-base-content/70">
+                Manage student resources.
+              </p>
+            </div>
+      
+            <section className="md:col-span-3 lg:col-span-3">
+              <Card title="Resource Form">
+                <div className="card-body">
+    +             {saveResourceMutation.isError && (
+    +               <p className="text-sm text-red-600">
+    +                 Error saving resource: {saveResourceMutation.error.message}
+    +               </p>
+    +             )}
+    + 
+                  <ResourceForm
+                    key={resourceId ?? 'new'}
+                    initialData={initialFormData}
+                    isEditing={Boolean(resourceId)}
+                    isSubmitting={isSubmitting}
+    +               onSubmit={handleSubmitResource}
+                  />
+                </div>
+              </Card>
+            </section>
+      
+            <section className="md:col-span-3 lg:col-span-3">
+              <Card title="Current Resources">
+                <div className="card-body">
+                  <ul className="space-y-2">
+                    {resources.map((resource) => (
+                      <li key={resource.id}>
+                        <NavLink
+                          to={`/admin/${resource.id}`}
+                          className={({ isActive }) =>
+                            `block rounded border p-3 ${isActive ? 'border-sky-500 bg-sky-50' : 'border-gray-200'}`
+                          }
+                        >
+                          <p className="font-semibold">{resource.title}</p>
+                          <p className="text-sm text-base-content/70">{resource.category}</p>
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Card>
+            </section>
+          </>
+        );
+      }
+    ```
+
+</Steps>
+
+### Updating `ResourceForm.jsx`
+
+1. Remove the `Form` import and accept the `onSubmit` prop.
+
+    ```diff lang="" title=""
+    - import { Form, useNavigate } from 'react-router';
+    + import { useNavigate } from 'react-router';
+      import { useState } from 'react';
+
+      export default function ResourceForm({
+        initialData,
+        isEditing,
+        isSubmitting,
+    +   onSubmit,
+      }) {
+    ```
+
+1. Add a submit handler inside the component, immediately before its `return`.
+
+    ```jsx title=""
+    function handleSubmit(e) {
+      e.preventDefault();
+
+      if (isSubmitting) return;
+
+      onSubmit(formData);
+    }
+    ```
+
+1. Replace React Router's `<Form>` with a regular `<form>` wired to that handler.
+
+    ```diff lang="" title=""
+      return (
+    -   <Form method="post" className="space-y-4">
+    +   <form onSubmit={handleSubmit} className="space-y-4">
+    -   </Form>
+    +   </form>
+      );
+    ```
+
 
 ## Practice
 
