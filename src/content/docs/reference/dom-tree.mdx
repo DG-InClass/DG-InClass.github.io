@@ -55,6 +55,34 @@ import DomTree from '@components/astro/DomTree.astro';
 Wrap literal braces and angle-bracket tag names in backticks (for example,
 `{ theme }` or `<main>`) so MDX treats them as text.
 
+## Attributes and special characters
+
+Wrap an entry in backticks to display attributes or special characters literally,
+just like in `FileTree`. Text after the closing backtick remains an annotation.
+The entry can still have children and be expanded or collapsed.
+Use backticks around code in annotations too, such as `document.getElementById('languages')`,
+to preserve straight quotes instead of the site's normal smart punctuation.
+
+<DomTree>
+
+- main
+  - h2
+  - `ul id="languages"` Use document.getElementById('languages')
+    - ...
+
+</DomTree>
+
+```mdx
+<DomTree>
+
+- main
+  - h2
+  - `ul id="languages"` Use document.getElementById('languages')
+    - ...
+
+</DomTree>
+```
+
 ## Options
 
 | Property | Default | Purpose |
