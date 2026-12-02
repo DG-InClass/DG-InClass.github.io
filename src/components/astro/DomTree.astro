@@ -5,12 +5,21 @@ interface Props {
   label?: string;
   /** Start all branches collapsed. */
   collapsed?: boolean;
+  /** Close branches at this zero-based depth and below; overrides collapsed. */
+  collapse?: number | string;
 }
 
-const { framework, label = 'DOM tree', collapsed = false } = Astro.props;
+const { framework, label = 'DOM tree', collapsed = false, collapse } = Astro.props;
+const collapseLevel = collapse === undefined ? (collapsed ? 0 : undefined) : Number(collapse);
+if (collapseLevel !== undefined && (
+  (typeof collapse === 'string' && collapse.trim() === '') ||
+  !Number.isSafeInteger(collapseLevel) || collapseLevel < 0
+)) {
+  throw new Error('DomTree: collapse must be a non-negative integer.');
+}
 ---
 
-<dg-dom-tree data-collapsed={collapsed ? '' : undefined}>
+<dg-dom-tree data-collapse={collapseLevel}>
   <div class="dom-tree-heading">
     <span>{label}</span>
     {framework && <span class="dom-tree-framework">{framework}</span>}
@@ -34,6 +43,9 @@ const { framework, label = 'DOM tree', collapsed = false } = Astro.props;
     enhance() {
       if (this.dataset.ready !== undefined) return;
       this.dataset.ready = '';
+      const collapseLevel = this.dataset.collapse === undefined
+        ? Infinity
+        : Number(this.dataset.collapse);
       const items = this.querySelectorAll<HTMLLIElement>('.dom-tree-content li');
       for (const item of items) {
         if (item.closest('dg-dom-tree') !== this) continue;
@@ -42,8 +54,14 @@ const { framework, label = 'DOM tree', collapsed = false } = Astro.props;
         );
         if (!children.length) continue;
 
+        // Count list-item ancestors, regardless of inserted disclosure wrappers.
+        // Every top-level item is a root at depth zero.
+        let depth = 0;
+        for (let parent = item.parentElement; parent && parent !== this; parent = parent.parentElement) {
+          if (parent.tagName === 'LI') depth++;
+        }
         const details = document.createElement('details');
-        details.open = !this.hasAttribute('data-collapsed');
+        details.open = depth < collapseLevel;
         const summary = document.createElement('summary');
         // Move existing nodes to preserve inline formatting and link behavior.
         for (const node of Array.from(item.childNodes)) {

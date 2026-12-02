@@ -62,10 +62,42 @@ Wrap literal braces and angle-bracket tag names in backticks (for example,
 | `framework` | None | Optional badge, such as `React`, `Vue`, or `Web Components`. |
 | `label` | `DOM tree` | Visible heading and accessible group label. |
 | `collapsed` | `false` | Start every parent branch collapsed. |
+| `collapse` | None | Non-negative integer (string or number). Close branches at this depth and deeper; overrides `collapsed`. Roots are level `0`. |
 
 The framework badge is descriptive. The component does not execute the illustrated
 components or inspect a live DOM. Framework components and providers can represent
 conceptual relationships even when they do not create HTML elements.
+
+## Collapse to a level
+
+Use `collapse="3"` (or `collapse={3}`) to show levels 0 through 3 initially.
+Branches at level 3 and deeper start closed, and readers can expand them individually.
+`collapse="0"` shows only the roots, equivalent to `collapsed`. Omitting both
+options expands everything; a level deeper than the tree also leaves everything open.
+
+<DomTree framework="React" collapse="3">
+
+- body Level 0
+  - ThemeProvider Level 1
+    - RouterProvider Level 2
+      - **App** Level 3 — starts closed
+        - PageLayout Level 4
+          - Header Level 5
+
+</DomTree>
+
+```mdx
+<DomTree framework="React" collapse="3">
+
+- body
+  - ThemeProvider
+    - RouterProvider
+      - **App**
+        - PageLayout
+          - Header
+
+</DomTree>
+```
 
 <DomTree label="Custom element anatomy" framework="Web Components" collapsed>
 
