@@ -1,0 +1,143 @@
+---
+interface Props {
+  /** Display label only; does not load or render a framework. */
+  framework?: string;
+  label?: string;
+  /** Start all branches collapsed. */
+  collapsed?: boolean;
+}
+
+const { framework, label = 'DOM tree', collapsed = false } = Astro.props;
+---
+
+<dg-dom-tree data-collapsed={collapsed ? '' : undefined}>
+  <div class="dom-tree-heading">
+    <span>{label}</span>
+    {framework && <span class="dom-tree-framework">{framework}</span>}
+  </div>
+  <div class="dom-tree-content" role="group" aria-label={label}>
+    <slot />
+  </div>
+</dg-dom-tree>
+
+<script>
+  class DomTree extends HTMLElement {
+    connectedCallback() {
+      // Waiting until parsing finishes also supports client-side navigation.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => this.enhance(), { once: true });
+      } else {
+        this.enhance();
+      }
+    }
+
+    enhance() {
+      if (this.dataset.ready !== undefined) return;
+      this.dataset.ready = '';
+      const items = this.querySelectorAll<HTMLLIElement>('.dom-tree-content li');
+      for (const item of items) {
+        if (item.closest('dg-dom-tree') !== this) continue;
+        const children = Array.from(item.children).filter(
+          (child) => child.tagName === 'UL' || child.tagName === 'OL'
+        );
+        if (!children.length) continue;
+
+        const details = document.createElement('details');
+        details.open = !this.hasAttribute('data-collapsed');
+        const summary = document.createElement('summary');
+        // Move existing nodes to preserve inline formatting and link behavior.
+        for (const node of Array.from(item.childNodes)) {
+          if (children.includes(node as Element)) continue;
+          if (node instanceof HTMLParagraphElement) {
+            summary.append(...Array.from(node.childNodes));
+            node.remove();
+          } else {
+            summary.append(node);
+          }
+        }
+        details.append(summary, ...children);
+        item.append(details);
+      }
+    }
+  }
+
+  if (!customElements.get('dg-dom-tree')) customElements.define('dg-dom-tree', DomTree);
+</script>
+
+<style is:global>
+  dg-dom-tree {
+    display: block;
+    margin-block: 1.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-sidebar);
+    color: var(--sl-color-text);
+  }
+  dg-dom-tree .dom-tree-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    font-weight: 600;
+  }
+  dg-dom-tree .dom-tree-framework {
+    margin: 0;
+    padding: 0.1rem 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    font-size: var(--sl-text-sm);
+  }
+  dg-dom-tree .dom-tree-content {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-sm);
+  }
+  dg-dom-tree .dom-tree-content :is(ul, ol) {
+    list-style: none;
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  dg-dom-tree .dom-tree-content > :is(ul, ol) {
+    padding-inline-start: 0;
+    width: max-content;
+    min-width: 100%;
+  }
+  dg-dom-tree .dom-tree-content :is(ul, ol) :is(ul, ol) {
+    margin-inline-start: 0.4rem;
+    border-inline-start: 1px solid var(--sl-color-gray-4);
+  }
+  dg-dom-tree .dom-tree-content li { margin: 0; padding-block: 0.2rem; }
+  dg-dom-tree .dom-tree-content :is(p, details) { margin: 0; }
+  dg-dom-tree .dom-tree-content details {
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+  dg-dom-tree .dom-tree-content summary {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-weight: normal;
+    color: inherit;
+    cursor: pointer;
+  }
+  dg-dom-tree .dom-tree-content summary::marker { color: var(--sl-color-text-accent); }
+  dg-dom-tree .dom-tree-content summary:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 3px;
+  }
+  dg-dom-tree .dom-tree-content strong {
+    color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+    border-radius: 0.2rem;
+    padding-inline: 0.2rem;
+  }
+  @media print {
+    dg-dom-tree .dom-tree-content { overflow: visible; }
+  }
+</style>

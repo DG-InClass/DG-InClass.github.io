@@ -1,0 +1,90 @@
+---
+title: DOM Tree
+description: Illustrate HTML, custom elements, and framework component hierarchies with nested lists.
+---
+
+import DomTree from '@components/astro/DomTree.astro';
+
+Use `DomTree` to illustrate any part of an element or component hierarchy. Click a
+parent row, or focus it and press Enter or Space, to collapse or expand its children.
+Branches start expanded. Without JavaScript, the full nested list remains readable.
+
+<DomTree framework="React">
+
+- body
+  - ThemeProvider Context exposes `{ theme, toggleTheme }`
+    - RouterProvider
+      - **App**
+        - PageLayout
+          - AdminPage
+            - **Header** `useContext(ThemeContext)`
+              - ...
+            - aside
+              - Filters
+            - aside
+              - Results
+            - aside
+              - Details
+                - wa-comparison From <a href="https://webawesome.com/docs/components/comparison/" target="_blank" rel="noopener noreferrer">Web Awesome</a>
+
+</DomTree>
+
+## Usage
+
+Import the component in an `.mdx` file and write an ordinary nested Markdown list
+inside it. Keep blank lines around the list. The first word is conventionally the
+element or component name; the rest of the row can contain explanatory text,
+inline code, emphasis, or links. Bold names highlight entries. Use `...` for
+omitted descendants.
+
+```mdx
+import DomTree from '@components/astro/DomTree.astro';
+
+<DomTree framework="React">
+
+- body
+  - ThemeProvider Context exposes `{ theme, toggleTheme }`
+    - **App**
+      - **Header** `useContext(ThemeContext)`
+        - ...
+      - wa-comparison From <a href="https://webawesome.com/docs/components/comparison/" target="_blank">Web Awesome</a>
+
+</DomTree>
+```
+
+Wrap literal braces and angle-bracket tag names in backticks (for example,
+`{ theme }` or `<main>`) so MDX treats them as text.
+
+## Options
+
+| Property | Default | Purpose |
+| --- | --- | --- |
+| `framework` | None | Optional badge, such as `React`, `Vue`, or `Web Components`. |
+| `label` | `DOM tree` | Visible heading and accessible group label. |
+| `collapsed` | `false` | Start every parent branch collapsed. |
+
+The framework badge is descriptive. The component does not execute the illustrated
+components or inspect a live DOM. Framework components and providers can represent
+conceptual relationships even when they do not create HTML elements.
+
+<DomTree label="Custom element anatomy" framework="Web Components" collapsed>
+
+- product-card
+  - article
+    - **h2** Product name
+    - slot Custom content
+    - button Add to cart
+
+</DomTree>
+
+```mdx
+<DomTree label="Custom element anatomy" framework="Web Components" collapsed>
+
+- product-card
+  - article
+    - **h2** Product name
+    - slot Custom content
+    - button Add to cart
+
+</DomTree>
+```
