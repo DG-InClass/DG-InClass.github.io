@@ -7,9 +7,11 @@ interface Props {
   collapsed?: boolean;
   /** Close branches at this zero-based depth and below; overrides collapsed. */
   collapse?: number | string;
+  /** Omit automatically added angle brackets around entry names. */
+  plain?: boolean;
 }
 
-const { framework, label = 'DOM tree', collapsed = false, collapse } = Astro.props;
+const { framework, label = 'DOM tree', collapsed = false, collapse, plain = false } = Astro.props;
 const collapseLevel = collapse === undefined ? (collapsed ? 0 : undefined) : Number(collapse);
 if (collapseLevel !== undefined && (
   (typeof collapse === 'string' && collapse.trim() === '') ||
@@ -19,7 +21,7 @@ if (collapseLevel !== undefined && (
 }
 ---
 
-<dg-dom-tree data-collapse={collapseLevel}>
+<dg-dom-tree data-collapse={collapseLevel} data-plain={plain ? '' : undefined}>
   <div class="dom-tree-heading">
     <span>{label}</span>
     {framework && <span class="dom-tree-framework">{framework}</span>}
@@ -31,6 +33,36 @@ if (collapseLevel !== undefined && (
 
 <script>
   class DomTree extends HTMLElement {
+    formatEntry(container: Element) {
+      for (const node of container.childNodes) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const match = node.textContent?.match(/\S+/);
+          if (!match) continue;
+          const name = match[0];
+          if (name !== '...' && name !== '…' && !(name.startsWith('<') && name.endsWith('>'))) {
+            const text = node as Text;
+            const entry = text.splitText(match.index!);
+            entry.splitText(name.length);
+            entry.textContent = `<${name}>`;
+          }
+          return;
+        }
+        if (!(node instanceof Element)) continue;
+        if (node.matches('ul, ol, dg-dom-tree')) return;
+        // A leading code span is one complete entry, including any attributes.
+        if (node.tagName === 'CODE') {
+          const name = node.textContent?.trim() ?? '';
+          if (name && name !== '...' && name !== '…' && !(name.startsWith('<') && name.endsWith('>'))) {
+            node.textContent = `<${name}>`;
+          }
+        } else {
+          // Preserve emphasis, links, and loose-list paragraph wrappers.
+          this.formatEntry(node);
+        }
+        return;
+      }
+    }
+
     connectedCallback() {
       // Waiting until parsing finishes also supports client-side navigation.
       if (document.readyState === 'loading') {
@@ -49,6 +81,7 @@ if (collapseLevel !== undefined && (
       const items = this.querySelectorAll<HTMLLIElement>('.dom-tree-content li');
       for (const item of items) {
         if (item.closest('dg-dom-tree') !== this) continue;
+        if (!this.hasAttribute('data-plain')) this.formatEntry(item);
         const children = Array.from(item.children).filter(
           (child) => child.tagName === 'UL' || child.tagName === 'OL'
         );

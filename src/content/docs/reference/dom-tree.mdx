@@ -34,8 +34,12 @@ Branches start expanded. Without JavaScript, the full nested list remains readab
 Import the component in an `.mdx` file and write an ordinary nested Markdown list
 inside it. Keep blank lines around the list. The first word is conventionally the
 element or component name; the rest of the row can contain explanatory text,
-inline code, emphasis, or links. Bold names highlight entries. Use `...` for
-omitted descendants.
+inline code, emphasis, or links. Entries display with angle brackets by default:
+`main` becomes `<main>` and `**App**` becomes a highlighted `<App>`.
+The first word is the entry name, or the entire leading code span when using
+backticks for attributes. Annotations stay outside the brackets.
+Use `...` or `…` for omitted descendants; placeholders stay unwrapped.
+Entries already enclosed in angle brackets are not wrapped again.
 
 ```mdx
 import DomTree from '@components/astro/DomTree.astro';
@@ -89,12 +93,39 @@ to preserve straight quotes instead of the site's normal smart punctuation.
 | --- | --- | --- |
 | `framework` | None | Optional badge, such as `React`, `Vue`, or `Web Components`. |
 | `label` | `DOM tree` | Visible heading and accessible group label. |
+| `plain` | `false` | Omit automatic angle brackets around element and component names. |
 | `collapsed` | `false` | Start every parent branch collapsed. |
 | `collapse` | None | Non-negative integer (string or number). Close branches at this depth and deeper; overrides `collapsed`. Roots are level `0`. |
 
 The framework badge is descriptive. The component does not execute the illustrated
 components or inspect a live DOM. Framework components and providers can represent
 conceptual relationships even when they do not create HTML elements.
+
+## Plain entries
+
+Use `plain` to keep entries exactly as authored, without adding angle brackets.
+Explicit brackets you write yourself are preserved. This option also works with
+`collapse` and `collapsed`.
+
+<DomTree plain>
+
+- main
+  - **Header** Page heading
+  - `ul id="languages"` Supported languages
+    - ...
+
+</DomTree>
+
+```mdx
+<DomTree plain>
+
+- main
+  - **Header** Page heading
+  - `ul id="languages"` Supported languages
+    - ...
+
+</DomTree>
+```
 
 ## Collapse to a level
 
