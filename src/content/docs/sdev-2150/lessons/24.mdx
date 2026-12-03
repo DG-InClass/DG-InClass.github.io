@@ -13,7 +13,17 @@ import When from '../../../../components/astro/When.astro';
 
 ## Lecture
 
-TBD
+### React Query or TanStack Query?
+
+**React Query is the React version of TanStack Query.** The project started as React Query and adopted the TanStack Query name in v4 when it introduced a shared core with adapters for React and other frameworks, including Vue, Svelte, and Solid. People still use “React Query” to refer to the modern React adapter. <a href="https://tanstack.com/blog/announcing-tanstack-query-v4" target="_blank">TanStack Blog</a>
+
+| Name you see | What it refers to |
+|---|---|
+| **TanStack Query** | The overall project. Its shared core handles query caching and subscriptions, and each framework adapter exposes its own API. <a href="https://tanstack.com/blog/announcing-tanstack-query-v4" target="_blank">TanStack Blog</a> |
+| **React Query** | The original project name and a common name for the React adapter, which exposes hooks such as `useQuery` and `useMutation`. <a href="https://tanstack.com/blog/announcing-tanstack-query-v4" target="_blank">TanStack Blog</a> |
+| **`react-query`** | The legacy npm package used through v3. Starting with v4, the React package is **`@tanstack/react-query`**. <a href="https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-react-query-4?from=reactQueryV3\" target="_blank">TanStack Query React Docs</a> |
+
+For a new React project, install `@tanstack/react-query` with `pnpm add @tanstack/react-query`. When following a tutorial, **check the import and the major version**. An import from `react-query` signals v3-era code or earlier. An import from `@tanstack/react-query` could be v4 or v5, and that difference matters: v4 accepted `useQuery(['todos'], fetchTodos)`, while v5 requires `useQuery({ queryKey: ['todos'], queryFn: fetchTodos })`. <a href="https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-react-query-4?from=reactQueryV3\" target="_blank">TanStack Query React Docs</a>
 
 ## Activity
 
