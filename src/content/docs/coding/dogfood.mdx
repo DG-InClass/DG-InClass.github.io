@@ -116,6 +116,29 @@ Received: 51
        press h to show help, press q to quit
 ```
 
+## Vitest: assertion differences
+
+Expected values are green and received values are red. The assertion message
+and the caret pointing to the failing assertion are also red.
+
+```vitest
+ FAIL  tests/account.spec.js > proves computers cannot do math
+AssertionError: expected 0.30000000000000004 to be 0.3 // Object.is equality
+
+- Expected
++ Received
+
+- 0.3
++ 0.30000000000000004
+
+ ❯ tests/account.spec.js:9:18
+      7|   const result = first + second;
+      8|   // Assert
+      9|   expect(result).toBe(0.3);
+       |                  ^
+     10| });
+```
+
 ## Vitest: no test files found
 
 The diagnostic is red, the `include:` and `exclude:` labels are muted, and their

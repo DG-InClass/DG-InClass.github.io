@@ -4,6 +4,24 @@ export default {
   scopeName: 'source.vitest',
   patterns: [
     {
+      match: '^(\\s*)(AssertionError:)(.*)$',
+      captures: {
+        2: { name: 'vitest.failed' },
+        3: { name: 'vitest.red' },
+      },
+    },
+    {
+      // Keep diff removals distinct from the "-" skipped-test marker.
+      begin: '^\\s*- Expected(?:\\s.*)?$',
+      beginCaptures: { 0: { name: 'vitest.green' } },
+      end: '^(?=\\s*[^\\s+-])',
+      patterns: [
+        { match: '^\\s*-.*$', name: 'vitest.green' },
+        { match: '^\\s*\\+.*$', name: 'vitest.red' },
+      ],
+    },
+    { match: '^\\s*(?:\\|\\s*)?\\^+\\s*$', name: 'vitest.red' },
+    {
       match: '^\\s*No test files found\\b.*$',
       name: 'vitest.no-tests',
     },
