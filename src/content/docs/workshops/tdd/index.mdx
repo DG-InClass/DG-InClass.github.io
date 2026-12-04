@@ -1,0 +1,275 @@
+---
+title: About Automated Tests
+description: SUMMARY
+sidebar:
+  order: 001
+---
+
+import { Aside, Badge, Card, CardGrid, Code, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import todo from '@assets/undraw/undraw_under-construction_c2y1.svg';
+
+import buildRight from './index/building-the-right-thing-vertical-2.svg';
+
+<Image src={buildRight} alt="Build the right thing right" class="float-end ml-3" width="350" />
+
+When we build software we have two major concerns
+
+- Building the "right thing"
+- Building the thing right
+
+That first concern is all about knowing what we want (or what our *customer* wants). And in order to do that we have to **describe** what we want. And from that description, we can move on to building the thing we want.
+
+Once we know the right thing to build, we need to build it right. But how do we know we've built it correctly? By **testing** it. 🔬
+
+<Aside title="Is that what you wanted?">
+  There's a feedback loop we initiate when we put our software "out there" for others to use. That exposure is when we discover if we're building the "right thing". Is it something people want? We know it's the right thing if it sells or if it solves our problem.
+
+  Seldom do people build the right thing on the first attempt. Usually there are discoveries to be made from people's responses to what we put out there - positive or negative.
+
+  From a marketing perspective, you can "test" the market for your product/service/idea before you even start building the thing. But that's a completely different topic than what's in this workshop.
+</Aside>
+
+## Specifications over Tests
+
+Automated tests have been around since the turn of the century. That's over 25 years ago (at the time of this writing).
+
+In that time, a lot of ink has been spilled over trying to get both businesses and developers into the right mindset around writing automated tests. And it all comes down to one word: **Specifications**.
+
+Creating the automated tests or specs ***before*** you create the software itself is the better approach. You can do that at a high level ([*Acceptance Testing*](#acceptance-testing)) or at a low level ([*Unit Tests*](#unit-tests)). At both levels, you begin with your specification in mind and then work towards working software. This mindset of "tests-first" has been popularized as **Test-*Driven* Development**.
+
+<Aside title="In a nutshell">
+**Automated tests** codify the *intent* and *behaviour* of your software. It's about knowing that your application is doing the very thing you want it to do.
+</Aside>
+
+Sometimes developers write their tests *after* they've written their application. While that's better than not having tests at all, it's a far cry from how it should be done.
+
+<Image src={todo} alt="Author TODO Items" class="float-end ml-3" width="150" />
+
+## This TDD Workshop
+
+This workshop will run through several examples, all with a test-first approach. We'll start with simple demos of **unit tests** because they offer quick yet concrete examples that programmers can latch onto.
+
+From there, we'll move on to writing **acceptance tests**. These types of specifications make us look at the application from a broader perspective. They aren't an alternative to unit tests. In fact, unit tests often complement acceptance tests.
+
+### Unit Tests
+
+<a href="https://kentbeck.com/" target="_blank">**Kent Beck**</a> popularized the idea of **Test-Driven Development** (*TDD*) around 2003. 
+We're going to cover how to set up a project for unit testing and how to write basic tests around the Triple-A pattern: *Arrange*, *Act*, *Assert*.
+
+
+<CardGrid>
+  <LinkCard
+    title="Project Setup"
+    href="#"
+    description="Learn how to set up a project and how the basic mechanics of testing works."
+  />
+  <LinkCard
+    title="Fractions"
+    href="#"
+    description="Who knew we needed a new numeric data type?"
+  />
+  <LinkCard
+    title="Bank Accounts"
+    href="#"
+    description=""
+  />
+  <LinkCard
+    title="Double-Entry Bookkeeping"
+    href="#"
+    description="."
+  />
+  <LinkCard
+    title="Playing Cards"
+    href="#"
+    description="."
+  />
+  <LinkCard
+    title="Bowling"
+    href="#"
+    description="."
+  />
+</CardGrid>
+
+<a href="https://www.linkedin.com/in/william-wake/" target="_blank">**William Wake**</a> is credited with coining *3A* or *AAA* in 2001 as elegant categorization of the steps of a unit test. There are several other [pioneers] (TODO: create page) and authorities that are worth looking into.
+
+### Acceptance Testing
+
+**Dan North** introduced the idea of <a href="https://dannorth.net/blog/introducing-bdd/" target="_blank">**Behaviour Driven Design**</a> (*BDD*) in 2006 as a way of articulating high-level specifications that can be readily put into executable form.
+
+<CardGrid>
+  <LinkCard
+    title="Mark Manager"
+    href="#"
+    description="."
+  />
+  <LinkCard
+    title="Christmas Catalogue"
+    href="#"
+    description="."
+  />
+  <LinkCard
+    title="Card Games"
+    href="#"
+    description="."
+  />
+  <LinkCard
+    title="Super Simple Accounting Software"
+    href="#"
+    description="Build a simple accounting solution for service-based businesses with hledger at the core."
+  />
+</CardGrid>
+
+## Minimal Setup
+
+<Aside title="TDD Workbook">
+  This workshop comes with a repository - `tdd-javascript-workbook` - that you can <a href="vscode://vscode.git/clone?url=https%3A%2F%2Fgithub.com%2FDG-In-Class%2Ftdd-javascript-workbook.git">clone in VS Code</a> to follow along.
+</Aside>
+
+<Aside title="Alternate Tech Stacks">
+  Automated tests can be set up for various programming languages. I'm starting with **JavaScript**/**TypeScript**, but I have general setup guides for the following as well:
+
+  - Python
+  - C#
+  - Database
+</Aside>
+
+The project is minimalistic with a single dependency: <a href="https://vitest.dev" target="_blank">Vitest</a>, a JavaScript/TypeScript **test runner** which executes tests and reports on the results. Running the tests is as simple as typing `pnpm test` in the terminal.
+
+At the moment, our project doesn't have any test files or application files, so running the script produces the following result.
+
+```vitest title="No unit test files"
+$ vitest
+
+ DEV  v5.1.2 C:/GH/DG-In-Class/tdd-javascript-workbook/demo/accounting/begin
+
+No test files found. You can change the file name pattern by pressing "p"
+
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude:  **/node_modules/**, **/.git/**
+```
+
+While we are developing, vitest will continue to watch for file changes and automatically re-run the affected tests to show the results.
+
+### Your First Test File
+
+<Steps>
+1. Add a simple test file (`tests/demo.spec.js`). With nothing inside, the test results come back as having failed.
+
+    ```vitest title="Empty unit test file" hidden={1-13} "no tests"
+    $ vitest
+
+    DEV  v5.1.2 C:/GH/DG-In-Class/tdd-javascript-workbook/demo/accounting/end
+
+    ❯ tests/demo.spec.js (0 test)
+
+    ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+    FAIL  tests/demo.spec.js [ tests/demo.spec.js ]
+    Error: No test suite found in file C:/GH/DG-In-Class/tdd-javascript-workbook/demo/accounting/end/tests/demo.spec.js
+    ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+    Test Files  1 failed (1)
+          Tests  no tests
+      Start at  11:31:10
+      Duration  611ms (worker 51%, import 30%, transform 19%)
+
+    FAIL  Tests failed. Watching for file changes...
+          press h to show help, press q to quit
+    ```
+
+1. Each test is simply a function call to `test()` or its alias `it()`. That function takes two arguments: A string describing the what the test is all about and a callback function that contains the details of our test. Here's a simple throw-away example.
+
+    ```js title="tests/demo.spec.js"
+    import { test } from 'vitest';
+
+    test('it turns green', () => { });
+    ```
+
+1. Notice that without anything inside our callback function, the test automatically goes green. Tests fail when an **exception** is thrown in the callback. No exception, no failure.
+
+    ```vitest
+    ✓ tests/demo.spec.js (1 test) 2ms
+      ✓ it turns green 1ms
+
+    Test Files  1 passed (1)
+          Tests  1 passed (1)
+      Start at  19:27:39
+      Duration  31ms
+
+    PASS  Waiting for file changes...
+          press h to show help, press q to quit
+    ```
+
+1. I'm a big fan of using the `it` alias, mostly because the wording flows cleanly as a prefix to the string descriptions I give to my tests.
+
+    ```diff lang="js" title="tests/demo.spec.js"
+    - import { test } from 'vitest';
+    + import { it } from 'vitest';
+
+    - test('it turns green', () => { });
+    + it('turns green', () => { });
+    ```
+
+1. Vitest has an `expect()` function which we use to "assert" or prove that our code produces the results we desire. Adjust your unit test file with yet another throw-away example, as shown below.
+
+    ```diff lang="js" title="tests/demo.spec.js" "expect"
+    import { it, expect } from 'vitest';
+
+    it('proves computers can do math', () => {
+      expect(5 + 7).toBe(12);
+    });
+    ```
+
+</Steps>
+
+### Mechanics of Unit Tests
+
+Unit tests follow a simple three-stage process, known as the **Triple-A** pattern.
+
+```js title="Arrange-Act-Assert" annotations="side"
+it('proves computers can do math', () => {
+  // Arrange # [!annotate] The arrange stage is about setting up the details for the system under test (sut)
+  const first = 0.1, second = 0.2;
+  // Act # [!annotate] The act stage is where we perform the action that we are testing
+  const result = first + second;
+  // Assert # [!annotate] Asserting is all about proving what we expect to happen
+  expect(result).toBe(0.3);
+});
+```
+
+If you know about math rounding errors, it shouldn't be a surprise to discover that the above test will actually fail. Here's an example of the result, focusing on the summary.
+
+```vitest title="Rounding error output" hidden={1-20}
+ FAIL  tests/demo.spec.js > proves computers can do math
+AssertionError: expected 0.30000000000000004 to be 0.3 // Object.is equality
+
+- Expected
++ Received
+
+- 0.3
++ 0.30000000000000004
+
+ ❯ tests/demo.spec.js:9:18
+      7|   const result = first + second;
+      8|   // Assert
+      9|   expect(result).toBe(0.3);
+       |                  ^
+     10| });
+     11|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:21:14
+   Duration  31ms
+
+ FAIL  Tests failed. Watching for file changes...
+       press h to show help, press q to quit
+```
+
+That output snippet above actually holds lots of detailed information about the failure. Click the part of the snippet that says "20 hidden lines" to show all those details. When trying to understand where something is failing, that detail is critical in your diagnosis.
+
