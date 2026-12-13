@@ -208,7 +208,7 @@ export default defineConfig({
                     },
                 ],
                 {
-                    exclude: ['/blog/**/*'],
+                    exclude: ['/blog/**/*', '/legal/**/*'],
                     topics: {
                         // Keys must match top-level topic IDs, including for hidden pages.
                         classes: ['/sdev-1150/**', '/sdev-2150/**', '/dmit/**'],
