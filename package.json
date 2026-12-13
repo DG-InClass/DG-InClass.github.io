@@ -40,6 +40,9 @@
           "@emnapi/runtime": "1.11.3"
         }
       }
+    },
+    "patchedDependencies": {
+      "astro@7.4.14": "patches/astro@7.4.14.patch"
     }
   },
   "devDependencies": {
