@@ -229,7 +229,12 @@ export default defineConfig({
                     exclude: [
                         '/blog/**/*',
                         '/legal/**/*',
-                        '/coding/js-ts/explanations/0025/loopstatements'
+                        '/coding/js-ts/explanations/0025/loopstatements',
+                        '/coding/js-ts/explanations/quote-me',
+                        '/coding/js-ts/explanations/semicolons',
+                        '/coding/js-ts/guides/whats-in-a-name',
+                        '/coding/js-ts/tutorials/sandbox',
+                        '/coding/js-ts/explanations/dev-tools',
                     ],
                     topics: {
                         // Keys must match top-level topic IDs, including for hidden pages.
