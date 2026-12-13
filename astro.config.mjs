@@ -49,6 +49,7 @@ export default defineConfig({
             components: {
                 SocialIcons: './src/components/starlight/AuthSocialIcons.astro',
                 MarkdownContent: './src/components/starlight/ProtectedMarkdownContent.astro',
+                Footer: './src/components/starlight/Footer.astro',
             },
             social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/dg-inclass/dg-inclass.github.io' }],
             // sidebar: [
