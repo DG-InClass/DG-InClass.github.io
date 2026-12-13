@@ -163,8 +163,17 @@ export default defineConfig({
                         link: '/coding/',
                         icon: 'information',
                         items: [
-                            'coding',
-                            { label: 'JavaScript/TypeScript', collapsed: true, items: [{ autogenerate: {directory: 'coding/js-ts'}}]},
+                            { label: 'Learn to Code', collapsed: true, items: [
+                                'coding',
+                                'coding/why-programming',
+                            ]},
+                            { label: 'JavaScript/TypeScript', collapsed: true, items: [
+                                {label: 'Overview', link:'coding/js-ts'},
+                                { label: 'Tutorials', collapsed: true, items: [ { autogenerate: {directory: 'coding/js-ts/tutorials'} } ] },
+                                { label: 'How-To Guides', collapsed: true, items: [ { autogenerate: {directory: 'coding/js-ts/guides'} } ] },
+                                { label: 'Explanations', collapsed: true, items: [ { autogenerate: {directory: 'coding/js-ts/explanations'} } ] },
+                                { label: 'Reference', collapsed: true, items: [ { autogenerate: {directory: 'coding/js-ts/reference'} } ] },
+                            ]},
                             { label: 'SQL', collapsed: true, items: [{ autogenerate: {directory: 'coding/sql'}}]},
                             { label: 'C#', collapsed: true, items: [{ autogenerate: {directory: 'coding/csharp'}}]},
                             { label: 'Logic & Problem Solving', collapsed: true, items: [{ autogenerate: {directory: 'coding/logic'}}]},
@@ -184,6 +193,15 @@ export default defineConfig({
                                 label: 'TDD',
                                 items: [{ autogenerate: {directory: 'workshops/tdd' }}]
                             }
+                        ]
+                    },
+                    {
+                        label: 'Articles',
+                        id: 'articles',
+                        link: '/articles/',
+                        icon: 'information',
+                        items: [
+                            { autogenerate: { directory: 'articles'}}
                         ]
                     },
                     {
@@ -208,7 +226,11 @@ export default defineConfig({
                     },
                 ],
                 {
-                    exclude: ['/blog/**/*', '/legal/**/*'],
+                    exclude: [
+                        '/blog/**/*',
+                        '/legal/**/*',
+                        '/coding/js-ts/explanations/0025/loopstatements'
+                    ],
                     topics: {
                         // Keys must match top-level topic IDs, including for hidden pages.
                         classes: ['/sdev-1150/**', '/sdev-2150/**', '/dmit/**'],

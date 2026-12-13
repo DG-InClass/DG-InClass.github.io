@@ -1,0 +1,128 @@
+---
+title: About Quality Software
+description: What is the foundation of quality in software? How do we measure it? How do we achieve it?
+---
+
+import { Aside, Badge, Card, CardGrid, Code, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+
+Code Quality is a measure of three characteristics:
+
+- [**Accuracy**](#accuracy) - *Does it do what it's supposed to do?*
+- [**Maintainability**](#maintainability) - *How well can I respond to changing requirements in my software?*
+- [**Efficiency**](#efficiency) - *Is my code well optimized for performance?*
+
+## Accuracy
+
+This one is a show-stopper. If your program doesn't do what it's supposed to do, all the other metrics are not important.
+
+This is all about ***Correctness***. Of course, it's not going to be looked at as an "all-or-nothing" proposal. You may find that *most* of your code works as expected. There may (*probably will*) be bugs. You might even be aware of some of the edge cases or situations where your code isn't working quite right; those should be documented under "Known Bugs" when shipping to production.
+
+But overall, our primary job is to ***make sure the code works*** as intended. And this is not just about "doing it right". It's also about "doing the right thing". **"Doing it right"** is the idea of the parts of our code working the way we think it should work. **"Doing the right thing"** is about making sure we understand the *requirements* &mdash; do we know what our customer/client/employer wants?
+
+### Coding to Specs
+
+Capturing the requirements of our software is always the first step (right after *understanding the problem*, that is).
+
+All of the documented requirements in the world won't amount to much if we don't have a way to *prove* that our code meets the specifications. That's why we we write code that *tests* our production code.
+
+### Automated Testing
+
+Once we can programmatically prove that our software is correct, we need to **automate** it's execution. This is where we ensure our test code is executed as part of **Continuous Integration/Continuous Development** (CI/CD).
+
+
+## Maintainability
+
+The biggest cost associated with software is typically the *maintenance* of the software rather than its original *creation*.
+
+As such, ensuring our code is **maintainable** is an important task. There are several aspects to writing maintainable code.
+
+- Standards - Ensure you follow proper standards in variable/function names, indenting, file names, etc. Often, these can be pointed out through the use of **linting**. Most projects allow you to include a *linter* - an automated process for checking code for potential errors, bugs, bad coding practices, and style inconsistencies, all without having to run the code.
+- Refactoring - When you've got code ["working"](#accuracy), it's worth seeing if you can improve the internal structure of your code without changing its existing functionality. This can improve the readability and overall organization of your codebase. Follow practices such as the **DRY** principle (*Don't Repeat Yourself*); the DRY principle is where you remove unnecessary duplication of code by consolidating repeated logic into reusable functions, classes, or modules.
+- Documentation - Having meaningful (and *maintained*) documentation on your code is very helpful. The best for of documentation is the kind that appears in the code itself, often through comments that get picked up by your editor's intellisense. For example, in JavaScript we have <a href="https://jsdoc.app/" target="_blank">JSDoc comments</a>.
+- KISS Principle - KISS stands for "Keep It Simple, ~~Stupid~~ *Sweatheart*". (I prefer the friendlier version of the acronym.) It's good to avoid unnecessary complexity. Simpler solutions are generally easier to understand, debug, and maintain.
+- YAGNI Principle - YAGNI stands for "You Aren't Gonna Need It". Adding features or planning for "eventualities" prematurely is a real cost to your software. It's easy to fall into the trap of "over-engineering", particularly as we learn cool new techniques and tools in programming.
+- Automated Testing - This isn't just a point of ensuring the accuracy of our code. It also plays a powerful role in maintenance, in large part because it gives us developers greater confidence in changing the code. If we break something, the automated tests should point it out right away. Additionally, when bugs are reported, the first thing we should do is to generate some automated test(s) to prove the bug's existence.
+- Dependency Management - Avoid unnecessary external dependencies and keep existing dependencies appropriately maintained and updated.
+- Code Reviews - Have other developers review code to identify potential issues, improve consistency, and encourage knowledge sharing.
+
+There are other related aspects of code architecture that come into play as far as making our code more maintainable.
+
+- Single Responsibility Principle (SRP) - Each function, class, or module should have a clearly defined responsibility and ideally only one reason to change.
+- Separation of Concerns (SoC) - Separate distinct responsibilities within an application, such as presentation, business logic, and data access, so that changes to one area have minimal impact on others.
+- Loose Coupling and High Cohesion - Minimize dependencies between components while ensuring that related functionality is grouped together.
+
+
+## Efficiency
+
+Once our code works and it's reasonably maintainable, we need to ask the question, "How well does it *perform*?"
+
+Efficiency is about how effectively our software makes use of the resources available to it. There are several aspects to consider:
+
+- **Execution Time** - How long does it take our code to perform a given task?
+- **Memory Usage** - How much memory does our software require to perform its tasks?
+- **Resource Utilization** - How effectively are we making use of other resources, such as disk storage, network bandwidth, database connections, etc.
+- **Scalability** - How well does our software perform as the amount of data being processed or the number of users increases?
+
+Before you dive too deep into this area, you should ask yourself, "How important is efficiency to my app?". It can be worth lots (\$\$) or next to nothing (₵).
+
+### Measuring Performance
+
+Just as we should demonstrate the correctness of our code, we need to be able to *measure* its performance. Just because we think our code is efficient doesn't necessarily mean it is.
+
+There are two particularly useful techniques for evaluating performance:
+
+- **Benchmarking** - Measuring the performance of our code under defined conditions, often to compare different approaches to solving the same problem.
+- **Profiling** - Analyzing our code as it executes to identify where we're spending our processing time, consuming memory, or otherwise making use of resources. This helps us identify performance *bottlenecks*.
+
+### Algorithms and Data Structures
+
+One of the most significant things we can do to improve the efficiency of our code is to choose appropriate algorithms and data structures. Of the two, I would put a huge emphasis on having correct **data structures**. Knowing about the way your app needs your data organized is a huge design factor. Unnecessary structures are not solves by adding algorithms!
+
+**Big O Notation** allows us to describe how the computational time or memory requirements of an algorithm grow relative to the size of its input. Choosing a better algorithm can often have a substantially greater impact on performance than making numerous small optimizations to our existing code.
+
+The other thing to note on algorithms is that you very rarely need to invent your own. Most helpful algorithms have already been created. Your task is likely knowing which ones to mix and match for your solution.
+
+### Premature Optimization
+
+There is a well-known quote from computer scientist Donald Knuth:
+
+> Premature optimization is the root of all evil.
+
+It's easy to fall into the trap of trying to optimize every little bit of code we write. In doing so, we can inadvertently make our code considerably less [maintainable](#maintainability) for very little actual performance benefit.
+
+That's not to say we shouldn't be thinking about efficiency when we're writing our code. Rather, we should be careful about introducing unnecessary complexity in the name of performance.
+
+Where possible, *measure first, optimize second, and measure again*. Make sure that the changes we're making are actually providing a meaningful benefit.
+
+----
+
+## Good Enough!
+
+A huge question that should really be asked near the start of our work is, "How do we know when we're done?". This is known as **Defining *"Done"***.
+
+As much as we'd like to write *perfect* software, we need to recognize that software development takes place in a world of limited resources. We have budgets, deadlines, and competing priorities. Even our own time as developers has a cost associated with it.
+
+Additionally, our three characteristics of code quality are not always complementary. There are sometimes trade-offs to be made.
+
+- Making our code more efficient can sometimes make it less maintainable.
+- Making our code more flexible to accommodate future requirements can introduce unnecessary complexity.
+- Spending considerable time optimizing an already sufficiently fast piece of code takes time away from other, potentially more valuable, development tasks.
+
+We also need to recognize the principle of **Diminishing Returns**. As we continue to improve the quality of our software, we may find that we're investing increasingly more effort for increasingly smaller improvements.
+
+Part of becoming a good software developer is learning to recognize when our software is *good enough*.
+
+- Does it meet the requirements of our customer/client
+- Have we adequately tested its functionality?
+- Can we reasonably maintain and modify it going forward?
+- Does it perform within acceptable limits?
+- Are the remaining known issues and risks acceptable?
+
+"Good enough" should never be an excuse for writing poor-quality software or compromising essential requirements, security, or safety. Rather, it's about recognizing when further improvements are no longer providing sufficient value to justify their cost.
+
+Ultimately, our job as software developers isn't to write the most elegant, clever, or perfectly optimized code imaginable. Our job is to **deliver software that solves *real* problems, reliably and sustainably, within the constraints we're given**.
+
+import diminishing from './about-quality-software/diminishing-returns-themed.svg';
+
+<Image src={diminishing} alt="Chart on diminishing returns" />
