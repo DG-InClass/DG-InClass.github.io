@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import starlightLayouts from '@dagilleland/starlight-plugin-layouts';
 import starlightQuiz from 'starlight-quiz';
 import { satteri } from '@astrojs/markdown-satteri';
 import { satteriKatex } from './plugins/satteri-katex.mjs';
@@ -66,6 +67,7 @@ export default defineConfig({
             //     },
             // ],
             plugins: [
+                starlightLayouts(),
                 starlightSidebarTopics([
                     {
                         label: 'Start Here',
