@@ -40,6 +40,46 @@ You can ask: "Give me one question at a time. Let me explain my prediction befor
 
 Keep passwords, API keys, personal information, and other students' work out of the conversation. Use only material your course permits you to share with an AI service.
 
+### Alternate approach: Study Review after a tutorial
+
+If you have just completed a tutorial with a **Learning Outcome Guide**, use those outcomes to organize a study review. Start with the short-response instruction above, then paste the following prompt. Replace the placeholder with your tutorial's actual guide.
+
+```text wrap
+I have just completed a tutorial with the following Learning Outcome Guide. Quiz me to help me check my understanding.
+
+Ask one question at a time and wait for my answer and reasoning before giving feedback. Keep questions and feedback short unless I ask for a deep dive. Stay within the guide's scope and work toward covering each outcome.
+
+Mix questions that ask me to explain an idea, predict output, write a small piece of code, or find and fix an error. For practical outcomes, ask me to perform the task and report what I did and observed. Let me predict results before running code.
+
+Do not reveal the answer before I try. If I get stuck, offer a small hint and let me try again. After feedback, give me a chance to ask a follow-up before moving on. Revisit outcomes I struggle with using a different example.
+
+When I ask to finish, give me a brief review of which outcomes my answers supported, which need more practice, and which we did not check. Suggest a next step for each area needing practice. Base the review on what I actually said or demonstrated, not just whether I agreed with your explanation.
+
+Here is the guide:
+[Paste the tutorial's Learning Outcome Guide here.]
+```
+
+For example, you could replace the placeholder with this JavaScript tutorial guide:
+
+```text wrap
+At the end of this tutorial, you should be able to:
+
+- Execute JavaScript files with Node in watch mode within a terminal window
+- Display feedback in the terminal window using console.log()
+- Declare and initialize variables
+- Recognize literal values within a JavaScript file
+- Construct strings using template strings and placeholders
+- Perform simple mathematical calculations on numeric values
+- Distinguish between values and variables
+- Identify primitive data types using typeof
+- Convert numeric values to strings with a fixed number of digits precision
+- Identify and correct simple errors when writing JavaScript code
+```
+
+**You still direct the review.** Explain your reasoning, say when you are guessing, and ask for clarification when feedback does not make sense. For example: "I got that output right, but I cannot explain why. Give me a smaller example before we move on." Check disputed feedback against the tutorial or code you run yourself.
+
+When you finish, use the capture and submission instructions below. In your reflection, identify the outcomes you checked, one answer you revised and why, and what you will practise next. Treat the AI's closing review as feedback to consider; write your own reflection and support it with examples from the discussion.
+
 ### Set up the Edge export bookmark
 
 A **bookmarklet** is a bookmark containing a small JavaScript program. This one reads text from the current page and downloads it as a plain-text file. It does not send the text to your instructor; you submit the file yourself.
