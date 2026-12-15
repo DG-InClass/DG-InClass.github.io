@@ -1,0 +1,56 @@
+---
+interface Props {
+    src: string;
+    title: string;
+}
+
+const { src, title } = Astro.props;
+---
+
+<page-iframe>
+    <iframe src={src} title={title}></iframe>
+</page-iframe>
+
+<script>
+    class PageIFrame extends HTMLElement {
+        observer = new ResizeObserver(() => this.resize());
+
+        resize = () => {
+            const frame = this.querySelector('iframe');
+            if (!frame) return;
+
+            // Use the document position so scrolling doesn't change the frame's height.
+            const top = this.getBoundingClientRect().top + window.scrollY;
+            frame.style.height = `${Math.max(150, window.innerHeight - top)}px`;
+        };
+
+        connectedCallback() {
+            this.resize();
+            if (this.parentElement) this.observer.observe(this.parentElement);
+            window.addEventListener('resize', this.resize);
+        }
+
+        disconnectedCallback() {
+            this.observer.disconnect();
+            window.removeEventListener('resize', this.resize);
+        }
+    }
+
+    if (!customElements.get('page-iframe')) {
+        customElements.define('page-iframe', PageIFrame);
+    }
+</script>
+
+<style>
+    page-iframe {
+        display: block;
+        width: 100%;
+    }
+
+    iframe {
+        display: block;
+        width: 100%;
+        height: 70dvh;
+        border: 0;
+    }
+</style>

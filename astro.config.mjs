@@ -107,7 +107,7 @@ export default defineConfig({
                         link: '/classes/',
                         icon: 'information',
                         items: [
-                            
+                            { autogenerate: { directory: 'classes' }},
                             {
                                 label: 'SDEV-1150 (JavaScript)',
                                 collapsed: true,
