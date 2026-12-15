@@ -108,6 +108,14 @@ export default defineConfig({
                         icon: 'information',
                         items: [
                             { autogenerate: { directory: 'classes' }},
+                            { 
+                                label: "Classier ↗", 
+                                link: "https://classier.thomasmaurer.ca", 
+                                attrs: {
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
+                                }
+                            },
                             {
                                 label: 'SDEV-1150 (JavaScript)',
                                 collapsed: true,
