@@ -1,0 +1,373 @@
+---
+title: Verified Git Commits
+description: Set up SSH commit signing so your commits display a Verified badge on GitHub.
+sidebar:
+  label: Verified Git Commits
+draft: false
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Your name and email in Git identify you, but anyone can type those values. **Signing a commit** adds a digital signature made with a private key on your computer. GitHub checks that signature against a public key you add to your account and can display a **Verified** badge.
+
+This guide uses **SSH signing**. You can keep cloning and pushing over HTTPS; signing and signing in are separate tasks. A verified signature helps establish where a commit came from. It does not prove that the code works or that the work is original. See <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification" target="_blank">GitHub's explanation of signature verification</a>.
+
+## Before you begin
+
+Complete [System Setup](/general/0010/) first. Have your GitHub account open in a browser and use a computer account that belongs to you.
+
+Choose **PowerShell** or **Git Bash** below. Your choice stays synchronized throughout the guide. In VS Code, use the terminal dropdown to open your chosen shell. On macOS/Linux, follow the Git Bash tabs in Bash or Zsh.
+
+Run commands one at a time; replace example names and email addresses with your own. The PowerShell instructions use Windows OpenSSH, including its SSH agent service. If Windows OpenSSH is missing, install the **OpenSSH Client** from Windows Optional Features before continuing.
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+git --version
+& "$env:WINDIR/System32/OpenSSH/ssh.exe" -V
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+git --version
+ssh -V
+```
+
+</TabItem>
+</Tabs>
+
+You need Git **2.34 or newer** for SSH signing and a recent OpenSSH installation. If either command is missing or your Git is older, update your tools before continuing.
+
+<Aside title="One setup per computer">
+The `--global` settings below apply to all repositories for your computer user account. If you already have working commit signing, you do not need to replace it. To configure only one repository, open its folder in the terminal and use `--local` instead of `--global` in the configuration commands.
+</Aside>
+
+## 1. Set your commit identity
+
+Open <a href="https://github.com/settings/emails" target="_blank">GitHub Settings → Emails</a>. Use an email you have verified there, or copy the exact GitHub-provided `noreply` address shown there if you want to keep your personal email private.
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+git config --global user.name "Your Name"
+git config --global user.email "YOUR_GITHUB_COMMIT_EMAIL"
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "YOUR_GITHUB_COMMIT_EMAIL"
+```
+
+</TabItem>
+</Tabs>
+
+Your name can be your real name; it does not have to be your GitHub username. The email should belong to the GitHub account you use for class. For more details, see <a href="https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address" target="_blank">setting your commit email address</a>.
+
+## 2. Create a signing key
+
+We'll use a separate key named `id_ed25519_signing` so it is easy to recognize.
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/.ssh"
+Get-ChildItem -Path "$HOME/.ssh/id_ed25519_signing*"
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+mkdir -p ~/.ssh
+ls -l ~/.ssh/id_ed25519_signing*
+```
+
+</TabItem>
+</Tabs>
+
+If the second command shows no files (or reports no matching file), continue. If those files already exist, **do not overwrite them**. Reuse them if they are your signing key, or choose another filename and use it throughout this guide.
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+& "$env:WINDIR/System32/OpenSSH/ssh-keygen.exe" -t ed25519 -C "YOUR_GITHUB_COMMIT_EMAIL" -f "$HOME/.ssh/id_ed25519_signing"
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+ssh-keygen -t ed25519 -C "YOUR_GITHUB_COMMIT_EMAIL" -f ~/.ssh/id_ed25519_signing
+```
+
+</TabItem>
+</Tabs>
+
+Enter a passphrase when prompted, then enter it again. The terminal does not display the characters as you type. The email in this command is just a label; it does not set Git's commit email.
+
+This creates two files in your home directory (`~` in Git Bash, `$HOME` in PowerShell):
+
+| File | Purpose |
+| --- | --- |
+| `~/.ssh/id_ed25519_signing` | Your **private key**, which stays on your computer. |
+| `~/.ssh/id_ed25519_signing.pub` | Your **public key**, which you add to GitHub. |
+
+<Aside type="caution" title="Keep your private key private">
+Never put the private key in a repository, upload it to GitHub, or send it to anyone. Only copy the file ending in `.pub`. Keep the passphrase private too.
+</Aside>
+
+Load the key into an SSH agent so it can supply the key while you work:
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+Open **PowerShell as Administrator** for this one-time service setup:
+
+```powershell
+Get-Service ssh-agent | Set-Service -StartupType Automatic
+Start-Service ssh-agent
+```
+
+Close the administrator window. Back in your **normal PowerShell window**, load your key:
+
+```powershell
+& "$env:WINDIR/System32/OpenSSH/ssh-add.exe" "$HOME/.ssh/id_ed25519_signing"
+```
+
+Enter your passphrase. The Windows service starts automatically on future sign-ins. If a managed school computer prevents service setup, ask your instructor or IT for help, or use the Git Bash steps.
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519_signing
+```
+
+Enter your passphrase. These commands start an agent for this shell and load your key. After restarting your computer or opening a shell without that agent, you may need to run them again.
+
+</TabItem>
+</Tabs>
+
+GitHub also provides <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent" target="_blank">platform-specific key and agent instructions</a>.
+
+## 3. Add the public key to GitHub
+
+Display the public key:
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+Get-Content "$HOME/.ssh/id_ed25519_signing.pub"
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+cat ~/.ssh/id_ed25519_signing.pub
+```
+
+</TabItem>
+</Tabs>
+
+Copy the entire output line, starting with `ssh-ed25519`.
+
+1. Open <a href="https://github.com/settings/keys" target="_blank">GitHub Settings → SSH and GPG keys</a>.
+2. Select **New SSH key**.
+3. Enter a recognizable title, such as `Student laptop — signing`.
+4. For **Key type**, select **Signing Key**.
+5. Paste your public key into **Key**, then select **Add SSH key**. Complete any account confirmation GitHub requests.
+
+An **Authentication Key** alone does not enable commit verification. If you reuse an authentication key, add its public key again with the **Signing Key** type. See <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account" target="_blank">adding an SSH key to GitHub</a>.
+
+## 4. Tell Git to sign commits
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+git config --global gpg.format ssh
+git config --global gpg.ssh.program "$env:WINDIR/System32/OpenSSH/ssh-keygen.exe"
+git config --global user.signingkey "$HOME/.ssh/id_ed25519_signing.pub"
+git config --global commit.gpgsign true
+```
+
+The `gpg.ssh.program` setting makes Git use Windows OpenSSH for signing, so it can access the Windows agent you loaded in step 2.
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519_signing.pub
+git config --global commit.gpgsign true
+git config --global gpg.ssh.program ssh-keygen
+```
+
+</TabItem>
+</Tabs>
+
+Despite the `gpg` in these setting names, this configuration uses SSH. The public-key path identifies the matching private key loaded in your agent. These settings follow <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key" target="_blank">GitHub's signing-key configuration instructions</a>.
+
+## 5. Make a signed commit and check it
+
+Use a practice repository that you have already cloned and can push to. Open its folder in the same terminal. Check your effective settings there:
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+git config user.email
+git config gpg.format
+git config user.signingkey
+git config commit.gpgsign
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+git config user.email
+git config gpg.format
+git config user.signingkey
+git config commit.gpgsign
+```
+
+</TabItem>
+</Tabs>
+
+Expect your chosen email, `ssh`, the path to your `.pub` file, and `true`. Repository-specific settings can override global ones.
+
+For a simple test, create an empty commit. This adds a commit to your practice history without changing files. First run `git status`: make sure nothing is staged, because staged changes would be included even with `--allow-empty`.
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+git status
+git commit --allow-empty -m "Test verified commit signing"
+git push
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+git status
+git commit --allow-empty -m "Test verified commit signing"
+git push
+```
+
+</TabItem>
+</Tabs>
+
+On GitHub, open that repository and its commit history, find your test commit, and click its **Verified** badge to inspect the signature details. You have finished when your locally created commit shows **Verified** on GitHub. See <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits" target="_blank">GitHub's signing and verification walkthrough</a>.
+
+Normal `git commit` commands will now sign automatically. The `-S` option also explicitly requests signing; `-s` is different and only adds a sign-off message.
+
+## Using VS Code
+
+First get the terminal test working. VS Code's Source Control commits use Git's settings, but the app also needs access to your SSH agent. With PowerShell, Git uses the Windows agent through the signing program configured in step 4. With Git Bash, an app that was already running may not have the agent environment from your terminal.
+
+If terminal commits work but VS Code commits fail, close **all** VS Code windows. In the PowerShell, Git Bash, or Terminal session where you loaded the key, navigate to your repository and run:
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+code .
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+code .
+```
+
+</TabItem>
+</Tabs>
+
+Try a normal commit from Source Control and check its badge after pushing. You can also keep committing from the working terminal.
+
+## Replacing a signing key
+
+Replace your key if you lose access to it, forget its passphrase, or suspect someone else has a copy. You can also replace it when moving to a new computer.
+
+1. Repeat **step 2** with a new filename, such as `id_ed25519_signing_new`, and load the new key into your agent. Do not overwrite the old files.
+2. Repeat **step 3** to add the new `.pub` key to GitHub as a **Signing Key**, with a title that identifies the new key or computer.
+3. Repeat **step 4**, changing `user.signingkey` to the new `.pub` path. Update any repository-specific signing-key settings too.
+4. Follow **step 5** to push a new test commit and confirm its **Verified** badge.
+5. In <a href="https://github.com/settings/keys" target="_blank">GitHub Settings → SSH and GPG keys</a>, delete the old signing key. If you also registered it as an authentication key and are retiring it from that role, replace that access before deleting its authentication entry too.
+
+If the old key may have been **stolen or exposed**, delete its signing and authentication entries from GitHub **immediately**, before setting up the replacement. See <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/reviewing-your-ssh-keys" target="_blank">GitHub's guidance on reviewing SSH keys</a>.
+
+If the old public-key file is still available, unload the old key from your agent:
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+& "$env:WINDIR/System32/OpenSSH/ssh-add.exe" -d "$HOME/.ssh/id_ed25519_signing.pub"
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+ssh-add -d ~/.ssh/id_ed25519_signing.pub
+```
+
+</TabItem>
+</Tabs>
+
+Use the old key's actual filename if different. This unloads it from that agent; it does not delete its files or remove it from GitHub. Once retired from all uses, delete the old private and public key files from your computer.
+
+Commits with a stored GitHub verification record remain verified within that repository's network after key replacement. You do not need to rewrite old commits. See <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification#persistent-commit-signature-verification" target="_blank">persistent commit signature verification</a>.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| `ssh-keygen` is missing, or SSH signing is unsupported | Update Git/OpenSSH. For PowerShell, check Windows Optional Features for OpenSSH Client. For Git Bash, use a current Git for Windows installation. |
+| Signing fails or the key cannot be found | List your loaded keys using the matching tab below. If your key is missing, repeat the agent and `ssh-add` commands in step 2. Check `git config user.signingkey` points to the correct `.pub` file. |
+| Push fails with an authentication error | Signing does not sign you into GitHub. Restore your normal GitHub login or repository access, then push again. |
+| The commit has no badge | Confirm `git config commit.gpgsign` reports `true` inside this repository and check a **new** commit made after setup. |
+| GitHub shows **Unverified** | Click the badge for its explanation. Check the public key is registered as a **Signing Key** on the correct account and inspect the commit email with `git log -1 --format=fuller`. |
+| `git log --show-signature` asks for an allowed-signers file | Local SSH verification needs a separate trust configuration (`gpg.ssh.allowedSignersFile`). That is not required for GitHub to verify your uploaded commit. Check the badge on GitHub for this guide. |
+
+To check which keys your agent has loaded:
+
+<Tabs syncKey="verified-commits-shell">
+<TabItem label="PowerShell">
+
+```powershell
+& "$env:WINDIR/System32/OpenSSH/ssh-add.exe" -l
+```
+
+</TabItem>
+<TabItem label="Git Bash">
+
+```bash
+ssh-add -l
+```
+
+</TabItem>
+</Tabs>
+
+On Windows, these two shells use different agents in this guide. If you switch shells partway through setup, repeat the agent steps in step 2 and the signing configuration in step 4 for your chosen shell.
+
+Setting up signing does not change old commits. Do not rewrite or force-push assignment history just to add badges; make signed commits going forward.
+
+Ready to use Git in your coursework? Continue with [Practice Version Control](/general/0011/) and [Version Control Routine](/general/1100/).
